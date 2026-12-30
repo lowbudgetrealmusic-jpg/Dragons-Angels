@@ -1527,7 +1527,8 @@ function pinOf(n){const d=profInfo(n);return d.pin!==undefined?d.pin:(isOwner(n)
 function profInfo(n){let d=null;try{d=JSON.parse(localStorage.getItem(skey(n)));}catch(e){}return d||{};}
 function applySettings(){orient=store.orient||'auto';A.trk=Math.max(0,Math.min(3,store.track||0));if(store.music===false)A.trk=3;if(A.trk<3)A.last=A.trk;A.musicOn=A.trk!==3;A.sfxOn=store.sfx!==false;fit();}
 function loadProfile(n){PROF=n;let d=profInfo(n);if(!d.unl&&isOwner(n)&&LEGACY&&LEGACY.unl)d=LEGACY;
-store=Object.assign({unl:[0,1,2],eggs:isZiggy(n)?5:1,wins:0,best:0,badges:[]},d.unl?d:{});if(!Array.isArray(store.badges))store.badges=[];
+store=Object.assign({unl:[0,1,2],eggs:isZiggy(n)?0:1,wins:0,best:0,badges:[]},d.unl?d:{});if(!Array.isArray(store.badges))store.badges=[];
+if(isZiggy(n)&&!store.zstart){store.zstart=1;store.eggs=Math.max(5,store.eggs||0);store.zh=0;store.zbonus=0;store.welcomed=0;}
 if(isOwner(n)){store.unl=DR.map(x=>x.id);if(store.badges.indexOf('tombstone')<0)store.badges.push('tombstone');}
 thumbs={};applySettings();try{checkCollect();}catch(e){}save();try{localStorage.setItem('zombi3_da_last',n);}catch(e){}}
 function badgeHTML(){return(store.badges&&store.badges.indexOf('tombstone')>=0)?'<img src="'+badgeURL()+'" style="height:1.7em;vertical-align:middle" alt=""> <span style="color:#ffcc33;font-weight:bold">TOMBSTONE BADGE</span>':'';}
@@ -1601,7 +1602,7 @@ fwT-=dt;if(fwT<=0){fwT=rnd(.25,.7);const fx=rnd(.1,.9)*w,fy=rnd(.1,.55)*h,col=co
 for(let i=conf.length-1;i>=0;i--){const p=conf[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>h+20){conf.splice(i,1);continue;}x2.save();x2.translate(p.x,p.y);x2.rotate(p.r);x2.fillStyle=p.c;x2.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x2.restore();}
 for(let i=fw.length-1;i>=0;i--){const p=fw[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;p.l-=dt;if(p.l<=0){fw.splice(i,1);continue;}x2.globalAlpha=Math.max(0,p.l/1.4);x2.fillStyle=p.c;x2.beginPath();x2.arc(p.x,p.y,2.6,0,7);x2.fill();}x2.globalAlpha=1;requestAnimationFrame(step);}
 requestAnimationFrame(step);try{A.sfx('win');}catch(e){}}
-function welcomeZ(){celebrate('GOOD DRAGONS HUNTING<br>MY LITTLE MAN!','🥚 You start with <b>5 free eggs</b> — hatch them in the Hatchery! <br><span style="font-size:.8em;color:#cdb6ff">— Zombi3 Games</span>');}
+function welcomeZ(){celebrate('GOOD DRAGONS HUNTING<br>MY LITTLE MAN!','🥚 <b>5 free eggs</b> are waiting in your Hatchery — go hatch them! <br><span style="font-size:.8em;color:#cdb6ff">— Zombi3 Games</span>');}
 
 A.init();
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';let silent=null;const EVS=['pointerdown','keydown','touchend','click'];
