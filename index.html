@@ -1014,7 +1014,7 @@ function startIntro(){previewTrack=false;A.stopIntro();A.musicStop();A.ambient(f
 let go=false;const start=()=>{if(go||state!=='introwait')return;go=true;state='intro';it=0;A.intro();};
 Promise.resolve(A.resume()).then(()=>{if(A.ctx&&A.ctx.state==='running')start();}).catch(()=>{});setTimeout(start,700);}
 function endIntro(){A.stopIntro();menu();}
-function menu(){if(!PROF){loginScreen();return;}state='menu';G=null;A.ambient(false);if(!previewTrack)A.musicStart('menu');setUI('<div class="da-sub">ZOMBI3 GAMES PRESENTS</div><img src="'+icoD+'" class="da-float" style="height:5em;filter:drop-shadow(0 0 12px #ff9d00)"><div class="da-title">DRAGONS &amp; ANGELS</div><div class="da-small" style="margin-bottom:.2em">👤 <b>'+PROF+'</b> '+badgeHTML()+'</div><div class="da-small" style="margin-bottom:.5em">Dragons: '+store.unl.length+'/'+DR.length+' &nbsp;•&nbsp; Eggs: '+store.eggs+' 🥚 &nbsp;•&nbsp; Wins: '+store.wins+' &nbsp;•&nbsp; Tower best: '+(store.best||0)+'/15</div><button class="da-btn" data-act="play">⚔ PLAY</button><button class="da-btn" data-act="hatchery">🥚 HATCHERY</button><button class="da-btn" data-act="replay">🎬 REPLAY INTRO</button><button class="da-btn sm" data-act="switchuser">👤 SWITCH PLAYER</button><button class="da-btn sm" data-act="profme">🪪 PROFILE</button><button class="da-btn sm" data-act="setpin">🔒 PIN</button>'+settingsHTML()+''+(opts.onExit?'<button class="da-btn sm" data-act="exit">Exit</button>':'')+'<div style="position:absolute;bottom:2%;display:flex;align-items:center;gap:.5em"><img src="'+icoZ+'" style="height:2.4em"><span class="da-small">ZOMBI3 GAMES</span></div>');}
+function menu(){if(!PROF){loginScreen();return;}state='menu';G=null;A.ambient(false);if(!previewTrack)A.musicStart('menu');setUI('<div class="da-sub">ZOMBI3 GAMES PRESENTS</div><img src="'+icoD+'" class="da-float" style="height:5em;filter:drop-shadow(0 0 12px #ff9d00)"><div class="da-title">DRAGONS &amp; ANGELS</div><div class="da-small" style="margin-bottom:.2em">👤 <b>'+PROF+'</b> '+badgeHTML()+'</div><div class="da-small" style="margin-bottom:.5em">Dragons: '+store.unl.length+'/'+DR.length+' &nbsp;•&nbsp; Eggs: '+store.eggs+' 🥚 &nbsp;•&nbsp; Wins: '+store.wins+' &nbsp;•&nbsp; Tower best: '+(store.best||0)+'/15</div><button class="da-btn" data-act="play">⚔ PLAY</button><button class="da-btn" data-act="hatchery">🥚 HATCHERY</button><button class="da-btn" data-act="replay">🎬 REPLAY INTRO</button><button class="da-btn sm" data-act="switchuser">👤 SWITCH PLAYER</button><button class="da-btn sm" data-act="profme">🪪 PROFILE</button>'+(PROF&&isZiggy(PROF)?'<button class="da-btn sm" data-act="welcome">🎉 WELCOME</button>':'')+'<button class="da-btn sm" data-act="setpin">🔒 PIN</button>'+settingsHTML()+''+(opts.onExit?'<button class="da-btn sm" data-act="exit">Exit</button>':'')+'<div style="position:absolute;bottom:2%;display:flex;align-items:center;gap:.5em"><img src="'+icoZ+'" style="height:2.4em"><span class="da-small">ZOMBI3 GAMES</span></div>');}
 function settingsHTML(){const o=orient==='auto'?'AUTO':orient==='ccw'?'FLIPPED':'OFF';return '<div style="margin:.15em">'+['<button class="da-btn sm" data-act="music">🎵 Music: '+(A.musicOn?'ON':'OFF')+'</button>','<button class="da-btn sm" data-act="sfx">🔊 FX: '+(A.sfxOn?'ON':'OFF')+'</button>','<button class="da-btn sm" data-act="orient">📱 Widescreen: '+o+'</button>','<button class="da-btn sm" data-act="track">🎶 '+(A.trk===3?'Track: OFF':'Track '+(A.trk+1)+': '+TR[A.trk].n)+'</button>','<button class="da-btn sm" data-act="fs">⛶ Fullscreen</button>','<button class="da-btn sm" data-act="controls">🎮 Controls</button>','<button class="da-btn sm" data-act="coop">👥 Co-op '+(CO.peer?'Lobby':'Host')+'</button>','<button class="da-btn sm" data-act="coopjoin">🔑 Join Code</button>'].join('')+'</div>';}
 function toggleFS(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}const rq=root.requestFullscreen||root.webkitRequestFullscreen;if(!rq)return;const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};try{const p=rq.call(root);if(p&&p.then)p.then(lock).catch(()=>{});else lock();}catch(e){}}
 function cycleTrack(){const S=(G.isBossFloor?['boss']:[]).concat([0,1,2,'off']),cur=G.bm?'boss':A.trk===3?'off':A.trk,nx=S[(S.indexOf(cur)+1)%S.length];
@@ -1075,7 +1075,7 @@ ui.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t)act(
 function doHatch(){if(store.eggs<1||(hatch&&!hatch.done))return;const lock=DR.filter(d=>!unlocked(d.id)&&!d.secret);if(!lock.length){hatch={t:9,d:null,done:true};hatchScreen();return;}
 let pick=null;if(store.next!=null){const nd=DR[store.next];if(nd&&!unlocked(nd.id))pick=nd;store.next=null;}
 if(!pick){let tot=lock.reduce((s,d)=>s+RAR[d.r].w,0),r=Math.random()*tot;pick=lock[0];for(const d of lock){r-=RAR[d.r].w;if(r<=0){pick=d;break;}}}
-store.eggs--;store.unl.push(pick.id);checkCollect();save();thumbs={};hatch={t:0,d:pick,done:false};hatchScreen();A.hatchSeq(pick.r);const b=ui.querySelector('[data-act=dohatch]');b&&b.classList.add('off');const m=document.getElementById('hm');if(m)m.textContent='The egg is stirring...';}
+store.eggs--;if(PROF&&isZiggy(PROF)&&!store.zbonus){store.zh=(store.zh||0)+1;if(store.zh>=5){store.zbonus=1;store.eggs++;setTimeout(()=>{if(!dead)celebrate('ONE MORE...<br>MAKE IT WORTH IT!','🥚 Here is one more free egg — it hatches a random dragon!');},4800);}}store.unl.push(pick.id);checkCollect();save();thumbs={};hatch={t:0,d:pick,done:false};hatchScreen();A.hatchSeq(pick.r);const b=ui.querySelector('[data-act=dohatch]');b&&b.classList.add('off');const m=document.getElementById('hm');if(m)m.textContent='The egg is stirring...';}
 
 /* ---- game core ---- */
 const xpNeed=l=>80+l*45;
@@ -1392,7 +1392,7 @@ function destroy(){dead=true;try{autoTransferSync();CO.guests.forEach(dropHero);
 var PAD={x:0,y:0,m:0,id:'',cur:null,prev:{},fi:0,sdir:'',ct:0};
 function getPads(){try{return navigator.getGamepads?navigator.getGamepads():[];}catch(e){return[];}}
 function rumble(ms,s){try{if(PAD.cur&&PAD.cur.vibrationActuator&&PAD.cur.vibrationActuator.playEffect)PAD.cur.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s||.4,weakMagnitude:s||.4});else if(navigator.vibrate&&('ontouchstart' in window))navigator.vibrate(Math.min(ms,40));}catch(e){}}
-function navItems(){const rq=root.querySelector('.da-req');if(rq)return[].slice.call(rq.querySelectorAll('.da-btn'));return[].slice.call(ui.querySelectorAll('.da-btn,.da-card')).filter(e=>e.offsetParent&&!e.classList.contains('off'));}
+function navItems(){const cel=root.querySelector('.da-cel');if(cel)return[].slice.call(cel.querySelectorAll('.da-btn'));const rq=root.querySelector('.da-req');if(rq)return[].slice.call(rq.querySelectorAll('.da-btn'));return[].slice.call(ui.querySelectorAll('.da-btn,.da-card')).filter(e=>e.offsetParent&&!e.classList.contains('off'));}
 function pollPad(dt){
 let gp=null;for(const p of getPads())if(p&&p.connected){gp=p;break;}
 if(!gp){PAD.m=0;PAD.x=0;PAD.y=0;PAD.id='';PAD.cur=null;return;}
@@ -1520,22 +1520,22 @@ var _bdg=null;function badgeURL(){return _bdg||(_bdg=mkBadgeIcon());}
 function skey(n){return 'zombi3_da_p_'+n.toLowerCase();}
 function isOwner(n){return String(n).toLowerCase()==='zombi3';}
 function h53(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);a=Math.imul(a^ch,2654435761);b=Math.imul(b^ch,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);}
-function getProfiles(){let p=[];try{p=JSON.parse(localStorage.getItem('zombi3_da_profiles'))||[];}catch(e){}if(!Array.isArray(p))p=[];if(!p.some(x=>isOwner(x)))p.unshift('Zombi3');return p;}
+function getProfiles(){let p=[];try{p=JSON.parse(localStorage.getItem('zombi3_da_profiles'))||[];}catch(e){}if(!Array.isArray(p))p=[];if(!p.some(x=>isOwner(x)))p.unshift('Zombi3');if(!p.some(x=>isZiggy(x)))p.splice(1,0,'Ziggy');return p;}
 function saveProfiles(p){try{localStorage.setItem('zombi3_da_profiles',JSON.stringify(p));}catch(e){}}
 var OWNER_PIN='b8prdb5ztf';
 function pinOf(n){const d=profInfo(n);return d.pin!==undefined?d.pin:(isOwner(n)?OWNER_PIN:'');}
 function profInfo(n){let d=null;try{d=JSON.parse(localStorage.getItem(skey(n)));}catch(e){}return d||{};}
 function applySettings(){orient=store.orient||'auto';A.trk=Math.max(0,Math.min(3,store.track||0));if(store.music===false)A.trk=3;if(A.trk<3)A.last=A.trk;A.musicOn=A.trk!==3;A.sfxOn=store.sfx!==false;fit();}
 function loadProfile(n){PROF=n;let d=profInfo(n);if(!d.unl&&isOwner(n)&&LEGACY&&LEGACY.unl)d=LEGACY;
-store=Object.assign({unl:[0,1,2],eggs:1,wins:0,best:0,badges:[]},d.unl?d:{});if(!Array.isArray(store.badges))store.badges=[];
+store=Object.assign({unl:[0,1,2],eggs:isZiggy(n)?5:1,wins:0,best:0,badges:[]},d.unl?d:{});if(!Array.isArray(store.badges))store.badges=[];
 if(isOwner(n)){store.unl=DR.map(x=>x.id);if(store.badges.indexOf('tombstone')<0)store.badges.push('tombstone');}
 thumbs={};applySettings();try{checkCollect();}catch(e){}save();try{localStorage.setItem('zombi3_da_last',n);}catch(e){}}
 function badgeHTML(){return(store.badges&&store.badges.indexOf('tombstone')>=0)?'<img src="'+badgeURL()+'" style="height:1.7em;vertical-align:middle" alt=""> <span style="color:#ffcc33;font-weight:bold">TOMBSTONE BADGE</span>':'';}
 var pinFor='';
-function loginScreen(){state='login';G=null;A.ambient(false);if(!previewTrack)A.musicStart('menu');let b='';getProfiles().forEach(n=>{const d=profInfo(n),own=isOwner(n);b+='<button class="da-btn" data-act="login" data-n="'+n+'">'+(own?'👑 ':'👤 ')+n+(pinOf(n)?' 🔒':'')+((d.badges&&d.badges.indexOf('tombstone')>=0)||own?' 🪦':'')+'</button><button class="da-btn sm" data-act="profview" data-n="'+n+'">ℹ️</button>';});
+function loginScreen(){state='login';G=null;A.ambient(false);if(!previewTrack)A.musicStart('menu');let b='';getProfiles().forEach(n=>{const d=profInfo(n),own=isOwner(n);b+='<button class="da-btn" data-act="login" data-n="'+n+'">'+(own?'👑 ':isZiggy(n)?'⭐ ':'👤 ')+n+(pinOf(n)?' 🔒':'')+((d.badges&&d.badges.indexOf('tombstone')>=0)||own?' 🪦':'')+'</button><button class="da-btn sm" data-act="profview" data-n="'+n+'">ℹ️</button>';});
 setUI('<div class="da-sub">ZOMBI3 GAMES PRESENTS</div><div class="da-title" style="font-size:2.2em">WHO IS PLAYING?</div><div class="da-small">Family login: tap your name. Progress saves on this device.</div><div style="max-height:13em;overflow:auto">'+b+'</div><div style="margin-top:.4em"><input id="nu" class="da-in" maxlength="14" placeholder="New family member name"> <button class="da-btn sm" data-act="newuser">➕ ADD</button></div><div id="lerr" class="da-small" style="color:#ff8a8a;min-height:1.2em"></div>');}
 function pinScreen(n){pinFor=n;state='login';setUI('<div class="da-title" style="font-size:1.8em">🔒 '+n+'</div><div class="da-small">Enter your PIN</div><input id="pp" class="da-in" type="password" maxlength="20" autocomplete="off"><div><button class="da-btn" data-act="pinok">▶ GO</button><button class="da-btn" data-act="pinback">◀ BACK</button></div><div id="lerr" class="da-small" style="color:#ff8a8a;min-height:1.2em"></div>');}
-function enterAs(n){loadProfile(n);menu();if(HOSTCODE&&!hostedOnce){hostedOnce=true;CO.preset=HOSTCODE.toUpperCase();CO.migUntil=performance.now()+180000;openLobby();}}
+function enterAs(n){loadProfile(n);menu();if(isZiggy(n)&&!store.welcomed){store.welcomed=1;save();setTimeout(welcomeZ,350);}if(HOSTCODE&&!hostedOnce){hostedOnce=true;CO.preset=HOSTCODE.toUpperCase();CO.migUntil=performance.now()+180000;openLobby();}}
 function acctAct(a,ds){switch(a){
 case'login':{const n=ds.n;if(pinOf(n))pinScreen(n);else enterAs(n);return 1;}
 case'newuser':{const el=document.getElementById('nu'),v=((el&&el.value)||'').trim(),er=document.getElementById('lerr');if(!/^[A-Za-z0-9 _-]{1,14}$/.test(v)){if(er)er.textContent='Use 1-14 letters, numbers or spaces.';return 1;}const ps=getProfiles();if(ps.some(x=>x.toLowerCase()===v.toLowerCase())){if(er)er.textContent='That name already exists — tap it above.';return 1;}ps.push(v);saveProfiles(ps);enterAs(v);return 1;}
@@ -1555,7 +1555,7 @@ if(tw){if((store.best||0)>=5)ach('tower5');if(boss&&G.win){ach('tower15');if(tow
 if(rd&&G.win){if(G.floor>=1)ach('raid1');if(G.floor>=3)ach('raid3');}
 if(G.win&&CO.guests.length)ach('team');checkCollect();save();}
 function profSummary(n){const d=(PROF&&n.toLowerCase()===PROF.toLowerCase())?store:profInfo(n),own=isOwner(n),bd=(d.badges||[]).slice();if(own&&bd.indexOf('tombstone')<0)bd.push('tombstone');
-return{name:n,owner:own,guest:false,unl:own?DR.length:(d.unl||[0,1,2]).length,total:DR.length,eggs:d.eggs||0,wins:d.wins||0,best:d.best||0,raid:d.raid||0,badges:bd,ach:d.ach||[],blocked:d.blocked||[]};}
+return{name:n,owner:own,guest:false,unl:own?DR.length:(d.unl||[0,1,2]).length,total:DR.length,eggs:d.eggs!==undefined?d.eggs:(isZiggy(n)?5:0),wins:d.wins||0,best:d.best||0,raid:d.raid||0,badges:bd,ach:d.ach||[],blocked:d.blocked||[]};}
 function cleanName(v){return String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,14);}
 function cleanProf(p,name){p=p||{};const n=v=>Math.max(0,Math.min(9999,+v||0)),arr=(a,m)=>Array.isArray(a)?a.slice(0,m).map(x=>String(x).slice(0,24)):[];return{name:name,owner:false,guest:true,unl:Math.min(DR.length,n(p.unl)||3),total:DR.length,eggs:n(p.eggs),wins:n(p.wins),best:Math.min(15,n(p.best)),raid:Math.min(3,n(p.raid)),badges:arr(p.badges,8),ach:arr(p.ach,20),blocked:arr(p.blocked,30)};}
 function isBlockedName(n){return(store.blocked||[]).some(x=>x.toLowerCase()===String(n).toLowerCase());}
@@ -1570,6 +1570,7 @@ setUI('<div class="da-title" style="font-size:1.6em;margin:0">'+(p.owner?'👑 '
 '<div style="margin:.4em 0"><b>🎖 Badges</b><br>'+badges+'</div><div><b>🏅 Achievements ('+p.ach.length+'/'+Object.keys(ACH).length+')</b></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.25em;margin:.2em 0">'+at+'</div><div style="margin-top:.3em"><b>🚫 Blocked</b><br><span class="da-small">'+(p.blocked.length?p.blocked.map(esc).join(', '):'nobody')+'</span></div></div>'+
 '<div>'+(canBlock?'<button class="da-btn sm" data-act="profblock" data-n="'+esc(p.name)+'">'+(bl?'✅ UNBLOCK':'🚫 BLOCK')+' '+esc(p.name)+'</button>':'')+'<button class="da-btn" data-act="profback">◀ BACK</button></div>');ui.classList.add('da-still');}
 function profAct(a,ds){switch(a){
+case'welcome':welcomeZ();return 1;
 case'profview':profileScreen(profSummary(ds.n),'login');return 1;
 case'profme':profileScreen(profSummary(PROF),'menu');return 1;
 case'profguest':{const i=+ds.i;if(i<0)profileScreen(profSummary(PROF),'lobby');else{const g=CO.guests[i];if(g)profileScreen(g.prof||cleanProf({},g.name),'lobby');}return 1;}
@@ -1583,6 +1584,24 @@ function transferHost(g){if(!g||!g.conn.open)return false;const code=genCode();C
 setTimeout(()=>{try{p&&p.destroy();}catch(_){}location.href=location.href.split(/[?#]/)[0]+'?join='+code+'&wait=1';},1000);return true;}
 function autoTransferSync(){if(!CO.guests.length)return;const s=pickSuccessor(),code=genCode();CO.guests.forEach(x=>{try{x.conn.send(s?(x===s?{t:'becomehost',code:code,from:PROF||'Host'}:{t:'newhost',code:code,name:s.name}):{t:'bye',why:'Host left'});}catch(_){}});}
 var HOSTCODE=(location.search.match(/[?&]host=([A-Za-z0-9]+)/)||[])[1]||'',hostedOnce=false;
+
+
+/* ===== ZIGGY WELCOME + CELEBRATION ===== */
+(function(){var st=document.createElement('style');st.textContent='@keyframes daCel{0%,100%{transform:scale(1) rotate(-1deg)}50%{transform:scale(1.07) rotate(1deg)}}';document.head.appendChild(st);})();
+function isZiggy(n){return String(n).toLowerCase()==='ziggy';}
+function celebrate(title,sub){try{const old=root.querySelector('.da-cel');if(old)old.remove();}catch(e){}
+const d=document.createElement('div');d.className='da-cel';d.style.cssText='position:absolute;inset:0;z-index:70;background:radial-gradient(#150a33ee,#05030ff2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4%;overflow:hidden';
+d.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div style="position:relative;font:900 2.6em Impact,Arial Black,sans-serif;background:linear-gradient(#fff3b0,#ffb300 55%,#ff3d00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff9d00);animation:daCel 1.4s ease-in-out infinite">'+title+'</div><div style="position:relative;font-size:1.1em;margin:.6em;color:#fff;text-shadow:0 2px 6px #000">'+sub+'</div><button class="da-btn" data-act="celclose" style="position:relative">🎉 LET US HUNT!</button>';
+d.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act=celclose]'))d.remove();});root.appendChild(d);
+const cv2=d.querySelector('canvas');if(!cv2)return;const x2=cv2.getContext('2d'),w=cv2.width=root.clientWidth||W,h=cv2.height=root.clientHeight||H,conf=[],fw=[];let t0=0,fwT=0,last=performance.now();
+const cols=['#ff3d6e','#ffd23a','#4dff88','#4da6ff','#c084fc','#ff9d1a'];
+function step(now){if(!d.isConnected||dead)return;const dt=Math.min(.05,(now-last)/1000);last=now;x2.clearRect(0,0,w,h);t0+=dt;
+if(t0<7)for(let k=0;k<3;k++)if(Math.random()<.6)conf.push({x:Math.random()*w,y:-10,vx:rnd(-40,40),vy:rnd(90,260),r:rnd(0,6.28),vr:rnd(-8,8),s:rnd(6,12),c:cols[Math.floor(Math.random()*6)]});
+fwT-=dt;if(fwT<=0){fwT=rnd(.25,.7);const fx=rnd(.1,.9)*w,fy=rnd(.1,.55)*h,col=cols[Math.floor(Math.random()*6)];for(let i=0;i<60;i++){const a=Math.random()*6.283,s=rnd(60,260);fw.push({x:fx,y:fy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1.4,c:col});}try{A.sfx('boom',.25);}catch(e){}}
+for(let i=conf.length-1;i>=0;i--){const p=conf[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>h+20){conf.splice(i,1);continue;}x2.save();x2.translate(p.x,p.y);x2.rotate(p.r);x2.fillStyle=p.c;x2.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x2.restore();}
+for(let i=fw.length-1;i>=0;i--){const p=fw[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;p.l-=dt;if(p.l<=0){fw.splice(i,1);continue;}x2.globalAlpha=Math.max(0,p.l/1.4);x2.fillStyle=p.c;x2.beginPath();x2.arc(p.x,p.y,2.6,0,7);x2.fill();}x2.globalAlpha=1;requestAnimationFrame(step);}
+requestAnimationFrame(step);try{A.sfx('win');}catch(e){}}
+function welcomeZ(){celebrate('GOOD DRAGONS HUNTING<br>MY LITTLE MAN!','🥚 You start with <b>5 free eggs</b> — hatch them in the Hatchery! <br><span style="font-size:.8em;color:#cdb6ff">— Zombi3 Games</span>');}
 
 A.init();
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';let silent=null;const EVS=['pointerdown','keydown','touchend','click'];
