@@ -1022,6 +1022,7 @@ if(nx==='boss'){G.bm=true;A.setTrack(A.last||0);A.musicStart('boss');}else if(nx
 store.track=A.trk;store.music=A.musicOn;save();A.sfx('click');const msg=G.bm?'♪ Boss Theme':A.trk===3?'♪ Music OFF':'♪ Track '+(A.trk+1)+': '+TR[A.trk].n;G.texts.push({x:G.p.x,y:G.p.y-90,t:2,s:msg,c:'#9fe3ff',big:1});G.toast={until:performance.now()+2400,s:msg};}
 function refreshSet(){if(state==='menu')menu();else if(G&&G.paused)pauseUI();}
 function modeBtns(){return[['3v3','3 v 3'],['5v5','5 v 5'],['raid','🐉 RAID'],['tower','🗼 TOWER']].map(m=>'<button class="da-btn sm" data-act="mode" data-m="'+m[0]+'" style="'+(mode===m[0]?'outline:2px solid #fff;background:linear-gradient(#d4a017,#7a5200)':'')+'">'+m[1]+'</button>').join('')+'<div class="da-small">'+(mode==='raid'?'Co-op raid: up to 6 players vs a GIANT dragon boss. 3 stages, 3 bosses. Empty slots are filled by AI. Best stage: '+(store.raid||0)+'/3':mode==='tower'?'15 floors, boss on floor 15. One loss ends the run. Best: '+(store.best||0)+'/15':mode==='5v5'?'Five dragons per team':'Three dragons per team')+'</div>';}
+function reSel(i){const g=ui.querySelector('.da-grid'),st=g?g.scrollTop:0;if(i!==undefined)sel=i;selectScreen();const g2=ui.querySelector('.da-grid');if(g2)g2.scrollTop=st;}
 function selectScreen(){const re=state==='select';state='select';let cards='';DR.forEach((d,i)=>{const u=unlocked(i);cards+='<div class="da-card'+(i===sel?' sel':'')+'" data-act="pick" data-i="'+i+'" style="--i:'+i+';border-color:'+RAR[d.r].c+'"><img src="'+thumb(i)+'"><b>'+(u?d.name:'???')+'</b><span style="color:'+RAR[d.r].c+'">'+RAR[d.r].n+'</span></div>';});
 const d=DR[sel],u=unlocked(sel);let ab='';d.ab.forEach((k,i)=>{ab+='<div class="da-stat"><span>'+'QWER'[i]+' · '+(KINDS[k].n.indexOf(d.el)===0?'':d.el+' ')+KINDS[k].n+'</span><span class="da-small">Lv '+UL[i]+'</span></div>';});
 const S=SP[d.sp];ab+='<div class="da-stat" style="color:'+d.c2+'"><b>F · '+S.n+'</b><span class="da-small">Lv 5</span></div><div class="da-small" style="text-align:left">'+S.d+'</div>';
@@ -1053,8 +1054,8 @@ switch(a){
 case'enter':startIntro();break;
 case'skip':endIntro();break;
 case'play':if(!unlocked(sel))sel=store.unl[0];selectScreen();break;
-case'pick':sel=+ds.i;selectScreen();break;
-case'mode':mode=ds.m;selectScreen();break;
+case'pick':reSel(+ds.i);break;
+case'mode':mode=ds.m;reSel();break;
 case'start':if(unlocked(sel)&&coGate()){floor=1;if(mode==='tower')towerDeaths=0;newGame(DR[sel]);resetReady();}break;
 case'next':if(!coGate())break;floor++;newGame(DR[sel]);resetReady();break;
 case'menu':if(G)G.paused=false;hatch=null;menu();break;
@@ -1070,7 +1071,7 @@ case'zoom':openViewer(sel);break;
 case'resume':G.paused=false;state='game';setUI('');break;
 default:if(coAct(a,ds)||acctAct(a,ds)||profAct(a,ds))break;break;
 case'exit':destroy();opts.onExit&&opts.onExit();break;}}
-ui.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest('.da-btn,.da-card'))A.sfx('hover',.5);});
+ui.addEventListener('mouseover',e=>{if(state==='select'){const c=e.target.closest&&e.target.closest('.da-card');if(c&&+c.dataset.i!==sel)reSel(+c.dataset.i);}if(e.target.closest&&e.target.closest('.da-btn,.da-card'))A.sfx('hover',.5);});
 ui.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t)act(t.dataset.act,t.dataset);});
 function doHatch(){if(store.eggs<1||(hatch&&!hatch.done))return;const lock=DR.filter(d=>!unlocked(d.id)&&!d.secret);if(!lock.length){hatch={t:9,d:null,done:true};hatchScreen();return;}
 let pick=null;if(store.next!=null){const nd=DR[store.next];if(nd&&!unlocked(nd.id))pick=nd;store.next=null;}
@@ -1409,10 +1410,18 @@ if((state==='intro'||state==='introwait')){if(PAD.any)act('skip');return;}
 const playing=state==='game'&&G&&!G.paused&&!G.shown;
 if(playing){if(pr[0])cast(G.p,0);if(pr[1])cast(G.p,1);if(pr[2])cast(G.p,2);if(pr[3])cast(G.p,3);if(pr[5]||pr[7])cast(G.p,4);if(pr[4])cycleTrack();if(pr[9]||pr[8]){G.paused=true;pauseUI();}return;}
 if(state==='game'&&G&&G.paused&&pr[9]){G.paused=false;state='game';setUI('');return;}
-const its=navItems();if(!its.length)return;
+let its=navItems();if(!its.length)return;
+const isCard=e=>e.classList&&e.classList.contains('da-card');
+if(PAD.ls!==state){PAD.ls=state;PAD.fi=0;if(state==='select'){const k=its.findIndex(e=>isCard(e)&&+e.dataset.i===sel);if(k>=0)PAD.fi=k;}}
 if(PAD.fi>=its.length)PAD.fi=0;
-const mv=(pr[13]||pr[15]||(sPress&&(sd==='d'||sd==='r')))?1:(pr[12]||pr[14]||(sPress&&(sd==='u'||sd==='l')))?-1:0;
-if(mv)PAD.fi=(PAD.fi+mv+its.length)%its.length;
+let dir=b(12)?'u':b(13)?'d':b(14)?'l':b(15)?'r':sd;const nowt=performance.now();let fire=false;
+if(dir){if(dir!==PAD.ldir){fire=true;PAD.nr=nowt+420;}else if(nowt>PAD.nr){fire=true;PAD.nr=nowt+130;}}PAD.ldir=dir;
+if(fire){const cur=its[PAD.fi];let target=cur;
+if(cur&&isCard(cur)){const cards=its.filter(isCard),ci=cards.indexOf(cur),cols=7;let ni=dir==='l'?ci-1:dir==='r'?ci+1:dir==='u'?ci-cols:ci+cols;
+if(ni>=0&&ni<cards.length)target=cards[ni];else if(dir==='d'||dir==='r'){target=its.find(e=>!isCard(e))||cur;}}
+else{const k=(PAD.fi+((dir==='d'||dir==='r')?1:-1)+its.length)%its.length;target=its[k];}
+if(target&&target!==cur||(target&&isCard(target))){if(isCard(target)&&+target.dataset.i!==sel){const ti=target.dataset.i;reSel(+ti);its=navItems();const k=its.findIndex(e=>isCard(e)&&e.dataset.i===ti);PAD.fi=k>=0?k:0;}else PAD.fi=its.indexOf(target);}
+const fe=its[PAD.fi];if(fe&&fe.scrollIntoView){try{fe.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}}}
 its.forEach((e,i)=>e.classList.toggle('da-pf',i===PAD.fi));
 if(pr[0]){const e=its[PAD.fi];if(e)e.click();}
 if(pr[1]){const e=ui.querySelector('[data-act=menu],[data-act=coopback],[data-act=ctrlback]');if(e)e.click();}
@@ -1613,7 +1622,7 @@ EVS.forEach(ev=>document.addEventListener(ev,unlock,true));
 raf=requestAnimationFrame(loop);
 if(opts.skipIntro){A.resume();menu();}
 else{const p=A.resume();Promise.resolve(p).then(()=>{if(state!=='boot')return;if(A.ctx&&A.ctx.state==='running')startIntro();else splash();});setTimeout(()=>{if(state==='boot')splash();},600);}
-return{destroy,root,startIntro,menu,play:()=>act('play'),act,dbg:{G:()=>G,cast:i=>cast(G.p,i),sim:(n,dt)=>{for(let i=0;i<n;i++){update(dt||.016);}drawGame();},state:()=>state,setSel:i=>{sel=i;},dmg:(e,a)=>dmgE(e,a,G.p),setMode:m=>{mode=m;},setFloor:f=>{floor=f;},unlockAll:()=>{store.unl=DR.map(d=>d.id);thumbs={};}}};}
+return{destroy,root,startIntro,menu,play:()=>act('play'),act,dbg:{G:()=>G,cast:i=>cast(G.p,i),sim:(n,dt)=>{for(let i=0;i<n;i++){update(dt||.016);}drawGame();},state:()=>state,setSel:i=>{sel=i;},getSel:()=>sel,dmg:(e,a)=>dmgE(e,a,G.p),setMode:m=>{mode=m;},setFloor:f=>{floor=f;},unlockAll:()=>{store.unl=DR.map(d=>d.id);thumbs={};}}};}
 
 window.DragonsAngels={_draw:drawDragonAt,_egg:drawEgg,_fig:drawAriFigure,_ari:drawAriTop,_ariSide:drawAri,_audio:A,_top:drawDragonTop,mount,version:'2.0',creator:'Zombi3 Games',dragons:DR};
 function auto(){if(SCR&&SCR.hasAttribute('data-manual'))return;const hosts=document.querySelectorAll('[data-dragons-angels]');
